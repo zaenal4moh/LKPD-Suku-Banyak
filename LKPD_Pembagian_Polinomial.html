@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LKPD · Pembagian Polinomial — Bab 2 Suku Banyak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF7EC;
+    --paper-2:#F5EFDF;
+    --ink:#2A2620;
+    --ink-soft:#5C5648;
+    --rule:#D9CFB4;
+    --blue:#2B6CB0;      /* visual */
+    --blue-bg:#E4EFF9;
+    --amber:#C77A1E;     /* kinestetik */
+    --amber-bg:#FBEBD4;
+    --green:#2E7D53;     /* auditori */
+    --green-bg:#E2F1E8;
+    --magenta:#A3396E;   /* kombinasi / game */
+    --magenta-bg:#F6E4EE;
+    --shadow: 0 10px 28px rgba(42,38,32,.14), 0 2px 6px rgba(42,38,32,.10);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(42,38,32,.07) 1px, transparent 1.4px) 0 0/22px 22px,
+      var(--paper);
+    color:var(--ink);
+    font-family:'Nunito', sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    padding-bottom:60px;
+  }
+
+  h1,h2,h3,.hand{ font-family:'Patrick Hand', cursive; font-weight:400; }
+  .mono{ font-family:'Space Mono', monospace; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; gap:8px;
+    flex-wrap:wrap;
+    background:var(--ink); color:var(--paper);
+    padding:10px 16px;
+    box-shadow:var(--shadow);
+  }
+  .toolbar .brand{ font-family:'Patrick Hand',cursive; font-size:1.25rem; margin-right:auto; }
+  .toolbar a{
+    color:var(--paper); text-decoration:none; font-size:.82rem; font-weight:700;
+    padding:6px 10px; border-radius:999px; border:1.5px solid rgba(251,247,236,.35);
+    white-space:nowrap;
+  }
+  .toolbar a:hover{ background:rgba(251,247,236,.15); }
+  .toolbar button{
+    font-family:'Nunito',sans-serif; font-weight:800; font-size:.82rem; cursor:pointer;
+    border:none; border-radius:999px; padding:7px 14px;
+  }
+  .btn-print{ background:var(--amber); color:#fff; }
+  .btn-guru{ background:transparent; color:var(--paper); border:1.5px solid rgba(251,247,236,.5) !important; }
+  .btn-guru.active{ background:var(--magenta); color:#fff; border-color:var(--magenta) !important; }
+
+  /* ---------- Page shell ---------- */
+  .page{
+    max-width:850px;
+    margin:26px auto;
+    background:var(--paper);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    position:relative;
+    padding:34px 40px 34px 66px;
+    border:1px solid rgba(42,38,32,.08);
+  }
+  /* spiral rings */
+  .page::before{
+    content:"";
+    position:absolute; left:22px; top:18px; bottom:18px; width:2px;
+    background:repeating-linear-gradient(to bottom, rgba(42,38,32,.16) 0 3px, transparent 3px 26px);
+  }
+  .page::after{
+    content:""; position:absolute; left:12px; top:0; bottom:0; width:22px;
+    background-image: radial-gradient(circle, #fff 0 4px, rgba(42,38,32,.18) 4.5px 6px, transparent 6.5px);
+    background-size:22px 30px; background-repeat:repeat-y; background-position: 0 20px;
+    opacity:.9;
+  }
+  .page-number{
+    position:absolute; right:18px; bottom:14px;
+    font-family:'Patrick Hand',cursive; color:var(--ink-soft); font-size:.9rem;
+    background:var(--paper-2); border:1px dashed var(--rule); border-radius:8px;
+    padding:2px 10px; transform:rotate(-2deg);
+  }
+
+  .tape{
+    position:absolute; top:-12px; height:26px; width:90px;
+    background:rgba(199,122,30,.28);
+    border:1px solid rgba(199,122,30,.35);
+    box-shadow:0 2px 4px rgba(0,0,0,.08);
+  }
+  .tape.left{ left:36px; transform:rotate(-4deg); }
+  .tape.right{ right:60px; transform:rotate(3deg); }
+
+  .eyebrow{
+    display:inline-block; font-family:'Space Mono',monospace; font-size:.72rem;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft);
+    background:var(--paper-2); border:1px solid var(--rule); border-radius:999px;
+    padding:3px 12px; margin-bottom:10px;
+  }
+
+  h1.title{ font-size:2.5rem; margin:.1em 0 .15em; color:var(--ink); }
+  h2.section-title{
+    font-size:1.85rem; margin:0 0 6px; color:var(--ink);
+    display:flex; align-items:center; gap:10px;
+  }
+  h2.section-title .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:38px;height:38px; border-radius:50%;
+    background:var(--ink); color:var(--paper); font-family:'Space Mono',monospace;
+    font-size:1rem; flex:none;
+  }
+  p.lead{ color:var(--ink-soft); margin-top:0; }
+
+  .underline-accent{ border-bottom:4px solid var(--amber); display:inline; padding-bottom:2px; }
+
+  /* ---------- Identity grid ---------- */
+  .id-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px 26px; margin:18px 0; }
+  .id-field label{ display:block; font-size:.78rem; color:var(--ink-soft); font-weight:700; margin-bottom:2px; }
+  .fill{
+    border:none; border-bottom:2.5px dotted var(--rule); background:transparent;
+    font-family:'Patrick Hand',cursive; font-size:1.15rem; color:var(--ink);
+    width:100%; padding:3px 2px; outline-offset:2px;
+  }
+  .fill:focus{ border-bottom-color:var(--blue); }
+
+  /* ---------- Roles ---------- */
+  .roles{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0 6px; }
+  .role-card{
+    border-radius:12px; padding:12px 12px 10px; border:2px solid var(--rule);
+    background:var(--paper-2);
+  }
+  .role-card .icon{ font-size:1.5rem; }
+  .role-card h3{ margin:.15em 0 .1em; font-size:1.15rem; }
+  .role-card p{ margin:0; font-size:.76rem; color:var(--ink-soft); }
+  .role-card input{ margin-top:8px; }
+  .role-visual{ border-color:var(--blue); background:var(--blue-bg); }
+  .role-kinestetik{ border-color:var(--amber); background:var(--amber-bg); }
+  .role-auditori{ border-color:var(--green); background:var(--green-bg); }
+  .role-kombinasi{ border-color:var(--magenta); background:var(--magenta-bg); }
+
+  /* ---------- callouts ---------- */
+  .callout{
+    border-radius:12px; padding:14px 18px; margin:18px 0;
+    border:2px solid var(--rule); position:relative;
+  }
+  .callout h4{ margin:0 0 6px; font-family:'Patrick Hand',cursive; font-size:1.25rem; }
+  .callout.info{ background:var(--blue-bg); border-color:var(--blue); }
+  .callout.warn{ background:var(--amber-bg); border-color:var(--amber); }
+  .callout.talk{ background:var(--green-bg); border-color:var(--green); }
+  .callout.game{ background:var(--magenta-bg); border-color:var(--magenta); }
+  .callout ul{ margin:6px 0 0; padding-left:1.15em; }
+  .callout small.src{ display:block; margin-top:8px; color:var(--ink-soft); font-size:.74rem; }
+
+  /* ---------- step header badges ---------- */
+  .step-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    margin-top:26px;
+  }
+  .badge{
+    font-family:'Space Mono',monospace; font-size:.76rem; font-weight:700;
+    border-radius:999px; padding:5px 12px; display:inline-flex; align-items:center; gap:6px;
+    white-space:nowrap;
+  }
+  .badge.time{ background:var(--ink); color:var(--paper); }
+  .badge.role-visual{ background:var(--blue); color:#fff; }
+  .badge.role-kinestetik{ background:var(--amber); color:#fff; }
+  .badge.role-auditori{ background:var(--green); color:#fff; }
+  .badge.role-kombinasi{ background:var(--magenta); color:#fff; }
+
+  hr.dash{ border:none; border-top:2px dashed var(--rule); margin:22px 0; }
+
+  /* ---------- context problem box ---------- */
+  .story{
+    background:var(--paper-2); border:2px solid var(--rule); border-radius:14px;
+    padding:20px 22px; margin:14px 0;
+  }
+  .story p{ margin:.5em 0; }
+  .given-box{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;
+  }
+  .given-box .item{
+    background:var(--paper); border:1.5px dashed var(--rule); border-radius:10px; padding:10px 14px;
+    font-family:'Space Mono',monospace; font-size:.92rem;
+  }
+
+  /* diagram box for visual/kinesthetic drawing */
+  .draw-box{
+    border:2.5px dashed var(--blue); border-radius:12px; background:#fff;
+    min-height:150px; margin-top:10px; position:relative;
+  }
+  .draw-box .hint{ position:absolute; top:8px; left:12px; color:var(--blue); font-family:'Patrick Hand',cursive; font-size:.95rem; opacity:.65;}
+
+  /* tables */
+  table.worksheet{ width:100%; border-collapse:collapse; margin-top:12px; }
+  table.worksheet th, table.worksheet td{
+    border:1.5px solid var(--rule); padding:9px 10px; text-align:left; font-size:.92rem;
+  }
+  table.worksheet th{ background:var(--paper-2); font-family:'Patrick Hand',cursive; font-size:1.05rem; }
+  table.worksheet td .fill{ font-size:1.05rem; }
+
+  /* horner / long-division grid */
+  .div-grid{
+    display:grid; grid-template-columns:70px repeat(4,1fr); gap:6px; align-items:center;
+    margin-top:14px; font-family:'Space Mono',monospace;
+  }
+  .div-grid .cell{
+    border:1.5px solid var(--rule); border-radius:8px; padding:10px 6px; text-align:center;
+    background:#fff;
+  }
+  .div-grid .cell.head{ background:var(--ink); color:var(--paper); border-radius:8px; font-weight:700; }
+  .div-grid .cell input{
+    width:100%; text-align:center; border:none; border-bottom:2.5px dotted var(--rule);
+    font-family:'Space Mono',monospace; font-size:1rem; background:transparent; padding:4px;
+  }
+
+  .answer-key{
+    display:none; font-family:'Space Mono',monospace; font-size:.78rem; color:#fff;
+    background:var(--magenta); border-radius:6px; padding:2px 8px; margin-left:6px;
+  }
+  body.guru-mode .answer-key{ display:inline-block; }
+  body.guru-mode .kunci-inline{ background:var(--magenta-bg); border-radius:4px; padding:0 4px; }
+
+  .checkline{ display:flex; align-items:center; gap:10px; margin-top:20px; font-family:'Patrick Hand',cursive; font-size:1.15rem; color:var(--ink-soft); }
+  .checkline .box{ width:26px;height:26px;border:2.5px solid var(--ink-soft); border-radius:6px; flex:none; }
+
+  /* game specific */
+  .game-btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  .game-btns button{
+    font-family:'Nunito',sans-serif; font-weight:800; font-size:.9rem; cursor:pointer;
+    border-radius:10px; border:2px solid var(--rule); background:#fff; padding:10px 16px;
+  }
+  .game-btns button.correct{ background:var(--green); color:#fff; border-color:var(--green); }
+  .game-btns button.wrong{ background:#c94b3f; color:#fff; border-color:#c94b3f; }
+  .mc-explain{ margin-top:10px; font-size:.9rem; display:none; }
+  .mc-explain.show{ display:block; }
+
+  #hornerResult{ margin-top:14px; font-size:.95rem; display:none; padding:12px 16px; border-radius:10px; }
+  #hornerResult.ok{ display:block; background:var(--green-bg); border:2px solid var(--green); }
+  #hornerResult.bad{ display:block; background:#fbe6e2; border:2px solid #c94b3f; }
+
+  .check-btn{
+    font-family:'Nunito',sans-serif; font-weight:800; font-size:.9rem; cursor:pointer;
+    border-radius:999px; border:none; background:var(--ink); color:var(--paper);
+    padding:10px 20px; margin-top:14px;
+  }
+
+  /* reflection 4F */
+  .four-f{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  .f-card{ border-radius:14px; padding:16px 18px; border:2px solid var(--rule); }
+  .f-card h3{ margin:0 0 4px; font-size:1.35rem; display:flex; align-items:center; gap:8px;}
+  .f-card p.q{ margin:.2em 0 8px; font-size:.85rem; color:var(--ink-soft); }
+  .f-card textarea{
+    width:100%; min-height:110px; resize:vertical; border:none; background:transparent;
+    font-family:'Patrick Hand',cursive; font-size:1.1rem; color:var(--ink);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 30px, var(--rule) 30px 32px);
+    line-height:32px; padding-top:2px;
+  }
+  .f-fact{ border-color:var(--blue); background:var(--blue-bg); }
+  .f-feeling{ border-color:var(--magenta); background:var(--magenta-bg); }
+  .f-finding{ border-color:var(--amber); background:var(--amber-bg); }
+  .f-future{ border-color:var(--green); background:var(--green-bg); }
+
+  footer.foot{ text-align:center; color:var(--ink-soft); font-size:.8rem; margin-top:18px; }
+
+  /* ---------- print ---------- */
+  @media print{
+    body{ background:#fff; padding:0; }
+    .no-print{ display:none !important; }
+    .page{
+      box-shadow:none; border:none; border-radius:0; max-width:none;
+      margin:0; page-break-after:always; padding:10mm 14mm 10mm 22mm;
+    }
+    .page:last-child{ page-break-after:auto; }
+    @page{ size:A4; margin:8mm; }
+
+    /* compact cover page so it fits one sheet */
+    #cover .tape{ display:none; }
+    #cover h1.title{ font-size:1.9rem; margin:.05em 0 .1em; }
+    #cover p.lead{ margin:0 0 8px; font-size:.85rem; }
+    #cover .id-grid{ gap:4px 26px; margin:8px 0; }
+    #cover .id-field label{ font-size:.7rem; margin-bottom:0; }
+    #cover .fill{ font-size:.95rem; padding:1px 2px; }
+    #cover h3{ margin:6px 0 2px; font-size:1rem; }
+    #cover .roles{ gap:8px; margin:8px 0 4px; }
+    #cover .role-card{ padding:8px 10px 7px; }
+    #cover .role-card .icon{ font-size:1.1rem; }
+    #cover .role-card h3{ margin:.05em 0; font-size:.95rem; }
+    #cover .role-card p{ font-size:.68rem; line-height:1.3; }
+    #cover .role-card input{ margin-top:4px; font-size:.85rem; }
+    #cover .callout{ padding:8px 14px; margin:8px 0; }
+    #cover .callout h4{ font-size:1rem; margin-bottom:2px; }
+    #cover .callout ul{ margin:2px 0 0; font-size:.82rem; }
+    #cover .callout p{ font-size:.82rem; }
+    #cover .callout small.src{ margin-top:4px; }
+    #cover .eyebrow{ margin-bottom:4px; padding:2px 10px; }
+  }
+
+  @media (max-width:760px){
+    .id-grid, .roles, .given-box, .four-f{ grid-template-columns:1fr; }
+    .div-grid{ grid-template-columns:56px repeat(4,1fr); font-size:.82rem; }
+    .page{ padding:26px 18px 26px 46px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <span class="brand">📘 LKPD Pembagian Polinomial</span>
+  <a href="#cover">Sampul</a>
+  <a href="#masalah">Masalah</a>
+  <a href="#langkah12">Langkah 1–2</a>
+  <a href="#langkah3">Langkah 3</a>
+  <a href="#langkah45">Langkah 4–5</a>
+  <a href="#langkah6">Langkah 6</a>
+  <a href="#game">Game</a>
+  <a href="#refleksi">Refleksi</a>
+  <button class="btn-guru" id="guruToggle" onclick="toggleGuru()">👩‍🏫 Mode Guru</button>
+  <button class="btn-print" onclick="window.print()">🖨️ Cetak LKPD</button>
+</div>
+
+<!-- ======================= PAGE 0 — COVER ======================= -->
+<section class="page" id="cover">
+  <div class="tape left"></div>
+  <div class="tape right"></div>
+  <span class="eyebrow">LKPD · Bab 2 Suku Banyak (Polinomial)</span>
+  <h1 class="title">Menyelami <span class="underline-accent">Pembagian Polinomial</span> 🏗️</h1>
+  <p class="lead">Lembar Kerja Peserta Didik — Pertemuan ke-2 · Model Problem Based Learning · Fase F, Kelas XI</p>
+
+  <div class="id-grid">
+    <div class="id-field"><label>Nama Sekolah</label><div class="fill" style="border-bottom-style:solid;border-color:transparent;">SMAN 10 Kabupaten Tangerang</div></div>
+    <div class="id-field"><label>Mata Pelajaran</label><div class="fill" style="border-bottom-style:solid;border-color:transparent;">Matematika Tingkat Lanjut</div></div>
+    <div class="id-field"><label>Hari / Tanggal</label><input class="fill" type="text" placeholder="..................."></div>
+    <div class="id-field"><label>Kelompok ke-</label><input class="fill" type="text" placeholder="..................."></div>
+    <div class="id-field"><label>Kelas</label><input class="fill" type="text" placeholder="XI ..................."></div>
+    <div class="id-field"><label>Alokasi Kegiatan LKPD</label><div class="fill" style="border-bottom-style:solid;border-color:transparent;">± 35 menit (dari total 2 × 45 menit)</div></div>
+  </div>
+
+  <h3 style="margin-bottom:4px;">👥 Anggota Kelompok &amp; Peran Belajar</h3>
+  <p class="lead" style="margin-top:0;font-size:.85rem;">Setiap anggota punya peran berbeda sesuai gaya belajarnya. Bergantian memimpin tiap langkah!</p>
+  <div class="roles">
+    <div class="role-card role-visual">
+      <div class="icon">🎨</div>
+      <h3>Si Visual</h3>
+      <p>Arsitek Diagram — menggambar &amp; melabel sketsa, merapikan tabel.</p>
+      <input class="fill" type="text" placeholder="Nama anggota...">
+    </div>
+    <div class="role-card role-auditori">
+      <div class="icon">🗣️</div>
+      <h3>Si Auditori</h3>
+      <p>Juru Bicara — memimpin diskusi lisan &amp; presentasi ke kelas.</p>
+      <input class="fill" type="text" placeholder="Nama anggota...">
+    </div>
+    <div class="role-card role-kinestetik">
+      <div class="icon">✋</div>
+      <h3>Si Kinestetik</h3>
+      <p>Insinyur Hitung — mengerjakan pembagian &amp; perhitungan langsung.</p>
+      <input class="fill" type="text" placeholder="Nama anggota...">
+    </div>
+    <div class="role-card role-kombinasi">
+      <div class="icon">📝</div>
+      <h3>Si Kombinasi</h3>
+      <p>Pencatat &amp; Verifikator — mencatat, membacakan ulang, mengecek hasil.</p>
+      <input class="fill" type="text" placeholder="Nama anggota...">
+    </div>
+  </div>
+
+  <div class="callout info">
+    <h4>🎯 Tujuan Belajar Hari Ini</h4>
+    <ul>
+      <li>Menentukan <b>nilai suatu polinomial</b> untuk nilai variabel tertentu.</li>
+      <li>Menentukan <b>hasil bagi dan sisa</b> pembagian polinomial oleh suku banyak berderajat dua.</li>
+      <li>Menyatakan hasil pembagian dalam bentuk <span class="mono">P(x) = H(x) · Pembagi(x) + Sisa</span> untuk memecahkan masalah nyata.</li>
+    </ul>
+  </div>
+
+  <div class="callout warn">
+    <h4>💡 Tahukah Kamu?</h4>
+    <p style="margin:0;">Pembagian polinomial ternyata dipakai sungguhan lho — bukan cuma di buku pelajaran! Arsitek memakainya untuk menghitung dimensi bangunan yang belum diketahui, pebisnis memakainya untuk memecah fungsi biaya-pendapatan, bahkan desainer grafis komputer memakainya untuk membuat kurva animasi yang halus.</p>
+    <small class="src">Sumber: Istiqomah (2020), Rahmatin (2023)</small>
+  </div>
+
+  <div class="page-number">Hal. 1 / 8</div>
+</section>
+
+<!-- ======================= PAGE 1 — MASALAH KONTEKSTUAL ======================= -->
+<section class="page" id="masalah">
+  <span class="eyebrow">Masalah Kontekstual</span>
+  <h2 class="section-title"><span class="num">1</span> Gudang Milik Pak Handoko</h2>
+  <p class="lead">Bacalah cerita berikut bersama kelompokmu. Anggota <b>Si Auditori</b> membacakan dengan lantang, yang lain menyimak sambil menandai informasi penting.</p>
+
+  <div class="story">
+    <p>Pak Handoko, pemilik sebuah CV konstruksi, akan membangun <b>gudang penyimpanan berbentuk balok</b> di atas lahan yang sudah ia beli. Tim perancang menghitung bahwa volume gudang yang ideal mengikuti bentuk polinomial berikut:</p>
+
+    <div class="given-box">
+      <div class="item">Volume gudang:<br><b>V(x) = x³ + 6x² + 11x + 6</b> (m³)</div>
+      <div class="item">Luas lantai (alas) gudang:<br><b>A(x) = x² + 5x + 6</b> (m²)</div>
+    </div>
+
+    <p style="margin-top:14px;">Luas lantai <span class="mono">A(x)</span> sudah pasti mengikuti bentuk lahan yang tersedia. Namun, tim perancang belum tahu berapa <b>tinggi gudang</b> yang tepat agar volumenya sesuai rencana. Selain itu, Pak Handoko ingin tahu berapa <b>biaya pemasangan keramik anti-lembap di lantai gudang</b>, dengan harga <b>Rp95.000 per meter persegi</b>.</p>
+
+    <div class="draw-box">
+      <span class="hint">✏️ Si Visual: gambarlah sketsa gudang balok di sini, beri label V(x), A(x), dan tinggi h(x) yang dicari</span>
+    </div>
+  </div>
+
+  <div class="callout talk">
+    <h4>❓ Pertanyaan Besar Kita</h4>
+    <p style="margin:0;">Berapa <b>tinggi gudang h(x)</b>, dan berapa <b>total biaya pemasangan keramik lantai</b> gudang tersebut?</p>
+  </div>
+
+  <div class="page-number">Hal. 2 / 8</div>
+</section>
+
+<!-- ======================= PAGE 2 — LANGKAH 1 & 2 ======================= -->
+<section class="page" id="langkah12">
+  <span class="eyebrow">Tahapan Pengerjaan</span>
+  <h2 class="section-title"><span class="num">2</span> Memahami &amp; Menyiapkan Data</h2>
+
+  <div class="step-head">
+    <h3 style="margin:0;">Langkah 1 — Memahami Masalah</h3>
+    <span><span class="badge time">⏱ 5 menit</span> <span class="badge role-visual">🎨 Dipimpin Si Visual</span></span>
+  </div>
+  <p class="lead" style="margin-top:4px;">Diskusikan lalu lengkapi tabel berikut bersama-sama.</p>
+  <table class="worksheet">
+    <tr><th style="width:30%;">Diketahui</th><td>V(x) = <input class="fill" style="width:220px" placeholder="....................."> &nbsp; A(x) = <input class="fill" style="width:220px" placeholder="....................."></td></tr>
+    <tr><th>Ditanya</th><td><input class="fill" placeholder="Tuliskan dengan kalimatmu sendiri..................."></td></tr>
+    <tr><th>Hubungan Volume, Alas &amp; Tinggi</th><td>V(x) = A(x) × <input class="fill" style="width:160px" placeholder="....................."> &nbsp; sehingga h(x) = V(x) <input class="fill" style="width:40px" placeholder="÷"> A(x)</td></tr>
+  </table>
+
+  <hr class="dash">
+
+  <div class="step-head" style="margin-top:6px;">
+    <h3 style="margin:0;">Langkah 2 — Mencari Nilai x</h3>
+    <span><span class="badge time">⏱ 5 menit</span> <span class="badge role-auditori">🗣️ Dipimpin Si Auditori</span></span>
+  </div>
+  <p style="margin:6px 0;">Ternyata, luas lantai dapat difaktorkan menjadi <span class="mono">A(x) = (x + 2)(x + 3)</span>. Lahan milik Pak Handoko memiliki salah satu sisi sepanjang <b>6 meter</b>, yaitu sisi <span class="mono">(x + 2)</span>.</p>
+  <div class="callout talk" style="margin-top:8px;">
+    <h4 style="font-size:1.05rem;">🗣️ Bahan Diskusi Lisan</h4>
+    <p style="margin:0 0 6px;">Si Auditori memimpin: "Kalau (x + 2) = 6 meter, berapa nilai x? Coba jelaskan alasannya ke teman satu kelompok!"</p>
+  </div>
+  <table class="worksheet" style="margin-top:10px;">
+    <tr><th style="width:30%;">Persamaan</th><td>x + 2 = 6 &nbsp;→&nbsp; x = <input class="fill" style="width:80px" placeholder="....."> <span class="answer-key">kunci: 4</span></td></tr>
+  </table>
+
+  <div class="page-number">Hal. 3 / 8</div>
+</section>
+
+<!-- ======================= PAGE 3 — LANGKAH 3 ======================= -->
+<section class="page" id="langkah3">
+  <span class="eyebrow">Tahapan Pengerjaan</span>
+  <h2 class="section-title"><span class="num">3</span> Membagi Polinomial</h2>
+  <div class="step-head">
+    <h3 style="margin:0;">Langkah 3 — Menentukan h(x) = V(x) ÷ A(x)</h3>
+    <span><span class="badge time">⏱ 10 menit</span> <span class="badge role-kinestetik">✋ Dipimpin Si Kinestetik</span></span>
+  </div>
+  <p class="lead" style="margin-top:4px;">Bagilah <span class="mono">V(x) = x³ + 6x² + 11x + 6</span> oleh <span class="mono">A(x) = x² + 5x + 6</span> menggunakan metode bersusun. Isi setiap titik-titik dengan hasil perhitunganmu. Si Kinestetik menulis, yang lain ikut menghitung dan mengecek.</p>
+
+  <table class="worksheet">
+    <tr>
+      <th style="width:18%;">Langkah</th>
+      <th>Proses</th>
+      <th style="width:22%;">Isi Titik-Titik</th>
+    </tr>
+    <tr>
+      <td>a</td>
+      <td>x³ ÷ x² = ... &nbsp;→ suku pertama hasil bagi</td>
+      <td><input class="fill" placeholder="....."> <span class="answer-key">x</span></td>
+    </tr>
+    <tr>
+      <td>b</td>
+      <td>x · (x² + 5x + 6) = ... &nbsp;→ kalikan dengan pembagi</td>
+      <td><input class="fill" placeholder="....................."> <span class="answer-key">x³+5x²+6x</span></td>
+    </tr>
+    <tr>
+      <td>c</td>
+      <td>(x³+6x²+11x+6) − (x³+5x²+6x) = ... &nbsp;→ sisa sementara</td>
+      <td><input class="fill" placeholder="....................."> <span class="answer-key">x²+5x+6</span></td>
+    </tr>
+    <tr>
+      <td>d</td>
+      <td>x² ÷ x² = ... &nbsp;→ suku kedua hasil bagi</td>
+      <td><input class="fill" placeholder="....."> <span class="answer-key">1</span></td>
+    </tr>
+    <tr>
+      <td>e</td>
+      <td>1 · (x² + 5x + 6) = ... &nbsp;→ kalikan lagi dengan pembagi</td>
+      <td><input class="fill" placeholder="....................."> <span class="answer-key">x²+5x+6</span></td>
+    </tr>
+    <tr>
+      <td>f</td>
+      <td>(x²+5x+6) − (x²+5x+6) = ... &nbsp;→ sisa akhir</td>
+      <td><input class="fill" placeholder="....."> <span class="answer-key">0</span></td>
+    </tr>
+  </table>
+
+  <div class="callout info" style="margin-top:16px;">
+    <h4 style="font-size:1.1rem;">✅ Kesimpulan Langkah 3</h4>
+    <p style="margin:0;">h(x) = <input class="fill" style="width:130px" placeholder="....................."> <span class="answer-key">x + 1</span> &nbsp; dengan sisa = <input class="fill" style="width:60px" placeholder="....."> <span class="answer-key">0</span></p>
+    <p style="margin:8px 0 0;font-style:italic;color:var(--ink-soft);">Diskusikan: apa artinya jika sisa pembagian = 0 untuk rencana pembangunan gudang ini?</p>
+  </div>
+
+  <div class="page-number">Hal. 4 / 8</div>
+</section>
+
+<!-- ======================= PAGE 4 — LANGKAH 4 & 5 ======================= -->
+<section class="page" id="langkah45">
+  <span class="eyebrow">Tahapan Pengerjaan</span>
+  <h2 class="section-title"><span class="num">4</span> Verifikasi &amp; Menghitung Biaya</h2>
+
+  <div class="step-head">
+    <h3 style="margin:0;">Langkah 4 — Menghitung Nilai Numerik (x = 4)</h3>
+    <span><span class="badge time">⏱ 5 menit</span> <span class="badge role-visual">🎨✋ Si Visual &amp; Si Kinestetik</span></span>
+  </div>
+  <p class="lead" style="margin-top:4px;">Substitusikan x = 4 ke setiap fungsi, lalu verifikasi hasilnya.</p>
+  <table class="worksheet">
+    <tr><th>h(4) = tinggi gudang</th><td>h(4) = 4 + 1 = <input class="fill" style="width:80px" placeholder="....."> <span class="answer-key">5 m</span></td></tr>
+    <tr><th>A(4) = luas lantai</th><td>A(4) = 4² + 5(4) + 6 = <input class="fill" style="width:80px" placeholder="....."> <span class="answer-key">42 m²</span></td></tr>
+    <tr><th>V(4) = volume gudang</th><td>V(4) = 4³ + 6(4)² + 11(4) + 6 = <input class="fill" style="width:80px" placeholder="....."> <span class="answer-key">210 m³</span></td></tr>
+    <tr><th>Verifikasi</th><td>h(4) × A(4) = <input class="fill" style="width:60px" placeholder="....."> × <input class="fill" style="width:60px" placeholder="....."> = <input class="fill" style="width:80px" placeholder="....."> <span class="answer-key">210 (cocok dengan V(4)!)</span></td></tr>
+  </table>
+
+  <hr class="dash">
+
+  <div class="step-head" style="margin-top:6px;">
+    <h3 style="margin:0;">Langkah 5 — Menghitung Biaya Keramik</h3>
+    <span><span class="badge time">⏱ 5 menit</span> <span class="badge role-auditori">🗣️ Dipimpin Si Auditori</span></span>
+  </div>
+  <table class="worksheet" style="margin-top:8px;">
+    <tr><th style="width:34%;">Luas lantai yang dikeramik</th><td>A(4) = <input class="fill" style="width:80px" placeholder="....."> m²</td></tr>
+    <tr><th>Harga keramik</th><td>Rp95.000 / m²</td></tr>
+    <tr><th>Total biaya</th><td><input class="fill" style="width:110px" placeholder="....."> × Rp95.000 = Rp <input class="fill" style="width:160px" placeholder="....................."> <span class="answer-key">Rp3.990.000</span></td></tr>
+  </table>
+
+  <div class="callout talk">
+    <h4>🗣️ Bahan Diskusi Lisan (Si Auditori memimpin)</h4>
+    <ul>
+      <li>Mengapa penting memastikan sisa pembagian = 0 <i>sebelum</i> menghitung biaya proyek nyata?</li>
+      <li>Apa yang akan terjadi pada rencana pembangunan jika ternyata sisanya tidak nol?</li>
+    </ul>
+  </div>
+
+  <div class="page-number">Hal. 5 / 8</div>
+</section>
+
+<!-- ======================= PAGE 5 — LANGKAH 6 ======================= -->
+<section class="page" id="langkah6">
+  <span class="eyebrow">Tahapan Pengerjaan</span>
+  <h2 class="section-title"><span class="num">5</span> Presentasi &amp; Kesimpulan</h2>
+  <div class="step-head">
+    <h3 style="margin:0;">Langkah 6 — Presentasi &amp; Verifikasi Akhir</h3>
+    <span><span class="badge time">⏱ 5 menit</span> <span class="badge role-kombinasi">📝 Semua Peran Terlibat</span></span>
+  </div>
+  <p class="lead" style="margin-top:4px;">Si Kombinasi menuliskan kalimat kesimpulan berikut, lalu Si Auditori mempresentasikannya ke kelompok lain / ke depan kelas.</p>
+
+  <table class="worksheet">
+    <tr><th style="width:30%;">Bentuk umum pembagian</th><td>V(x) = H(x) · A(x) + Sisa &nbsp;→&nbsp; V(x) = ( <input class="fill" style="width:110px" placeholder="....."> ) ( <input class="fill" style="width:150px" placeholder="....."> ) + <input class="fill" style="width:50px" placeholder="....."></td></tr>
+  </table>
+
+  <div class="callout info" style="margin-top:14px;">
+    <h4>✍️ Kalimat Kesimpulan Kelompok</h4>
+    <textarea class="fill" style="width:100%;min-height:80px;border:none;background:transparent;background-image:repeating-linear-gradient(to bottom, transparent 0 28px, var(--rule) 28px 30px); line-height:30px; font-size:1.1rem;" placeholder="Tuliskan kesimpulan kelompok kalian di sini..."></textarea>
+  </div>
+
+  <div class="checkline"><div class="box"></div> Langkah 1 – Memahami Masalah selesai!</div>
+  <div class="checkline"><div class="box"></div> Langkah 2 – Mencari Nilai x selesai!</div>
+  <div class="checkline"><div class="box"></div> Langkah 3 – Membagi Polinomial selesai!</div>
+  <div class="checkline"><div class="box"></div> Langkah 4 – Verifikasi Numerik selesai!</div>
+  <div class="checkline"><div class="box"></div> Langkah 5 – Menghitung Biaya selesai!</div>
+  <div class="checkline"><div class="box"></div> Langkah 6 – Presentasi &amp; Kesimpulan selesai!</div>
+
+  <div class="page-number">Hal. 6 / 8</div>
+</section>
+
+<!-- ======================= PAGE 6 — MINI GAME ======================= -->
+<section class="page" id="game">
+  <span class="eyebrow">Jeda Seru</span>
+  <h2 class="section-title"><span class="num">🎮</span> Tantangan Detektif Horner</h2>
+  <p class="lead">Sambil menunggu kelompok lain selesai presentasi, coba tantangan kecil ini! Bagilah <span class="mono">f(x) = x³ − 2x² − 5x + 6</span> oleh <span class="mono">(x − 1)</span> memakai skema Horner. Isi kotak-kotak kosong, lalu klik <b>Cek Jawaban</b>.</p>
+
+  <div class="div-grid">
+    <div class="cell head">k = 1</div>
+    <div class="cell head">1</div>
+    <div class="cell head">−2</div>
+    <div class="cell head">−5</div>
+    <div class="cell head">6</div>
+
+    <div class="cell">turun</div>
+    <div class="cell mono">1</div>
+    <div class="cell"><input id="m1" type="text" inputmode="numeric" placeholder="?"></div>
+    <div class="cell"><input id="m2" type="text" inputmode="numeric" placeholder="?"></div>
+    <div class="cell"><input id="m3" type="text" inputmode="numeric" placeholder="?"></div>
+
+    <div class="cell">hasil</div>
+    <div class="cell mono">1</div>
+    <div class="cell"><input id="s1" type="text" inputmode="numeric" placeholder="?"></div>
+    <div class="cell"><input id="s2" type="text" inputmode="numeric" placeholder="?"></div>
+    <div class="cell"><input id="s3" type="text" inputmode="numeric" placeholder="? (sisa)"></div>
+  </div>
+
+  <button class="check-btn" onclick="checkHorner()">✅ Cek Jawaban</button>
+  <div id="hornerResult"></div>
+
+  <div class="callout game" style="margin-top:22px;">
+    <h4>🎁 Tantangan Bonus</h4>
+    <p style="margin:0 0 8px;">Jika P(k) = 0, maka menurut Teorema Faktor, (x − k) adalah ... dari P(x)?</p>
+    <div class="game-btns">
+      <button onclick="answerMC(this,false)">Turunan P(x)</button>
+      <button onclick="answerMC(this,true)">Faktor dari P(x)</button>
+      <button onclick="answerMC(this,false)">Koefisien P(x)</button>
+    </div>
+    <p class="mc-explain" id="mcExplain">🎉 Betul! Karena sisa pembagiannya nol, (x − k) pasti membagi habis P(x) — artinya (x − k) adalah salah satu faktornya.</p>
+  </div>
+
+  <div class="page-number">Hal. 7 / 8</div>
+</section>
+
+<!-- ======================= PAGE 7 — REFLEKSI 4F ======================= -->
+<section class="page" id="refleksi">
+  <span class="eyebrow">Refleksi Individu</span>
+  <h2 class="section-title"><span class="num">💭</span> Refleksi 4F</h2>
+  <p class="lead">Isi secara pribadi (bukan kelompok) setelah semua kegiatan selesai. Tidak ada jawaban salah — tulis apa adanya!</p>
+
+  <div class="four-f">
+    <div class="f-card f-fact">
+      <h3>📌 Fact</h3>
+      <p class="q">Apa saja yang terjadi/kamu lakukan selama pembelajaran hari ini?</p>
+      <textarea placeholder="Ceritakan secara singkat, urut..."></textarea>
+    </div>
+    <div class="f-card f-feeling">
+      <h3>💛 Feeling</h3>
+      <p class="q">Bagaimana perasaanmu saat mengerjakan LKPD ini? Mengapa?</p>
+      <textarea placeholder="Senang, bingung, tertantang..."></textarea>
+    </div>
+    <div class="f-card f-finding">
+      <h3>🔍 Finding</h3>
+      <p class="q">Pemahaman baru apa yang kamu temukan tentang pembagian polinomial?</p>
+      <textarea placeholder="Hal penting yang baru kamu sadari..."></textarea>
+    </div>
+    <div class="f-card f-future">
+      <h3>🚀 Future</h3>
+      <p class="q">Bagaimana kamu akan memakai pemahaman ini ke depannya?</p>
+      <textarea placeholder="Rencana belajar / penerapan berikutnya..."></textarea>
+    </div>
+  </div>
+
+  <footer class="foot">SMAN 10 Kabupaten Tangerang · Matematika Tingkat Lanjut Fase F · Bab 2 — Suku Banyak (Polinomial)</footer>
+  <div class="page-number">Hal. 8 / 8</div>
+</section>
+
+<script>
+  function toggleGuru(){
+    document.body.classList.toggle('guru-mode');
+    document.getElementById('guruToggle').classList.toggle('active');
+  }
+
+  function checkHorner(){
+    var answers = { m1:1, s1:-1, m2:-1, s2:-6, m3:-6, s3:0 };
+    var ids = Object.keys(answers);
+    var allCorrect = true;
+    ids.forEach(function(id){
+      var el = document.getElementById(id);
+      var val = parseFloat((el.value||'').replace(',', '.'));
+      var ok = (val === answers[id]);
+      el.style.borderBottomColor = ok ? '#2E7D53' : '#c94b3f';
+      el.style.color = ok ? '#2E7D53' : '#c94b3f';
+      if(!ok) allCorrect = false;
+    });
+    var box = document.getElementById('hornerResult');
+    box.classList.remove('ok','bad');
+    if(allCorrect){
+      box.classList.add('ok');
+      box.innerHTML = '🎉 <b>Tepat sekali!</b> Sisa pembagian = 0, artinya (x − 1) adalah faktor dari f(x), dan x = 1 adalah salah satu pembuat nolnya. Hasil bagi: <b>x² − x − 6</b>.';
+    } else {
+      box.classList.add('bad');
+      box.innerHTML = '🤔 Masih ada yang belum tepat — kotak berwarna merah perlu dicek ulang. Coba lagi!';
+    }
+  }
+
+  function answerMC(btn, correct){
+    var buttons = btn.parentElement.querySelectorAll('button');
+    buttons.forEach(function(b){ b.classList.remove('correct','wrong'); b.disabled=false; });
+    if(correct){
+      btn.classList.add('correct');
+      buttons.forEach(function(b){ b.disabled = true; });
+      document.getElementById('mcExplain').classList.add('show');
+    } else {
+      btn.classList.add('wrong');
+      setTimeout(function(){ btn.classList.remove('wrong'); }, 900);
+    }
+  }
+</script>
+</body>
+</html>
